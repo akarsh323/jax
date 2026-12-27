@@ -59,7 +59,7 @@ def logpmf(k: ArrayLike, p: ArrayLike, loc: ArrayLike = 0) -> Array:
       jnp.logical_or(lax.lt(x, zero), lax.gt(x, one)),
       lax.ne(lax.rem(x, one), zero),
   )
-  return jnp.where(x_cond, -np.inf, log_probs)
+  return jnp.where(x_cond & ~jnp.isnan(x), -np.inf, log_probs)
 
 
 def pmf(k: ArrayLike, p: ArrayLike, loc: ArrayLike = 0) -> Array:

@@ -52,7 +52,8 @@ def logpmf(k: ArrayLike, p: ArrayLike, loc: ArrayLike = 0) -> Array:
   x = lax.sub(k, loc)
   log_probs = xlog1py(lax.sub(x, one), -p) + lax.log(p)
   return jnp.where(
-      jnp.logical_or(lax.le(x, zero), lax.ne(lax.rem(x, one), zero)),
+      jnp.logical_or(lax.le(x, zero), lax.ne(lax.rem(x, one), zero))
+      & ~jnp.isnan(x),
       -np.inf, log_probs)
 
 

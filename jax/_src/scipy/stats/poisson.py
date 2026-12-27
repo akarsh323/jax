@@ -53,8 +53,9 @@ def logpmf(k: ArrayLike, mu: ArrayLike, loc: ArrayLike = 0) -> Array:
   zero = _lax_const(k, 0)
   x = lax.sub(k, loc)
   log_probs = xlogy(x, mu) - gammaln(x + 1) - mu
-  return jnp.where(jnp.logical_or(lax.lt(x, zero),
-                                  lax.ne(jnp.round(x), x)), -np.inf, log_probs)
+  return jnp.where(
+      jnp.logical_or(lax.lt(x, zero), lax.ne(jnp.round(x), x)) & ~jnp.isnan(x),
+      -np.inf, log_probs)
 
 
 def pmf(k: ArrayLike, mu: ArrayLike, loc: ArrayLike = 0) -> Array:

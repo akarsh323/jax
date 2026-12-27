@@ -2085,6 +2085,28 @@ class LaxBackedScipyStatsTests(jtu.JaxTestCase):
                             getattr(lsp_stats.uniform, fun),
                             lambda: [x, loc, scale], check_dtypes=False)
 
+  @jtu.sample_product(
+    [dict(dist=dist, args=args) for dist, args in [
+      ("bernoulli", (0.3,)),
+      ("betabinom", (10, 2, 3)),
+      ("binom", (10, 0.3)),
+      ("gamma", (2,)),
+      ("geom", (0.3,)),
+      ("nbinom", (10, 0.3)),
+      ("poisson", (3,)),
+      ("wrapcauchy", (0.3,)),
+    ]],
+    dtype=jtu.dtypes.floating,
+  )
+  def testLogProbNanPropagation(self, dist, args, dtype):
+    fun = "logpdf" if dist in ("gamma", "wrapcauchy") else "logpmf"
+    x = np.array([np.nan, 1, 1, -1], dtype)
+    arg0 = np.array([args[0], np.nan, args[0], args[0]], dtype)
+    self._CheckAgainstNumpy(getattr(getattr(osp_stats, dist), fun),
+                            getattr(getattr(lsp_stats, dist), fun),
+                            lambda: [x, arg0, *args[1:]], check_dtypes=False,
+                            tol=1e-3)
+
   @genNamedParametersNArgs(4)
   def testChi2LogPdf(self, shapes, dtypes):
     rng = jtu.rand_positive(self.rng())

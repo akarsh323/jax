@@ -63,7 +63,7 @@ def logpmf(k: ArrayLike, n: ArrayLike, a: ArrayLike, b: ArrayLike,
   y_cond = jnp.logical_or(
       jnp.logical_or(lax.lt(y, zero), lax.gt(y, n)), lax.ne(jnp.round(y), y)
   )
-  log_probs = jnp.where(y_cond, -np.inf, log_probs)
+  log_probs = jnp.where(y_cond & ~jnp.isnan(y), -np.inf, log_probs)
   n_a_b_cond = jnp.logical_or(jnp.logical_or(lax.lt(n, zero), lax.le(a, zero)), lax.le(b, zero))
   return jnp.where(n_a_b_cond, np.nan, log_probs)
 

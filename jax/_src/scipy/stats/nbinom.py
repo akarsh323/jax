@@ -61,7 +61,8 @@ def logpmf(k: ArrayLike, n: ArrayLike, p: ArrayLike, loc: ArrayLike = 0) -> Arra
   log_linear_term = lax.add(xlogy(n, p), xlog1py(y, lax.neg(p)))
   log_probs = lax.add(comb_term, log_linear_term)
   return jnp.where(
-      jnp.logical_or(lax.lt(k, loc), lax.ne(lax.rem(y, one), zero)),
+      jnp.logical_or(lax.lt(k, loc), lax.ne(lax.rem(y, one), zero))
+      & ~jnp.isnan(y),
       -np.inf, log_probs)
 
 

@@ -59,10 +59,9 @@ def logpmf(k: ArrayLike, n: ArrayLike, p: ArrayLike, loc: ArrayLike = 0) -> Arra
   y_n_cond = jnp.logical_or(jnp.logical_and(lax.eq(y, zero), lax.eq(n, zero)),
                             lax.eq(log_linear_term, zero))
   log_probs = jnp.where(y_n_cond, 0., log_probs)
-  return jnp.where(
-      lax.ge(k, loc) & lax.lt(k, loc + n + 1)
-      & lax.eq(lax.rem(y, _lax_const(y, 1)), zero),
-      log_probs, -np.inf)
+  y_cond = (lax.lt(k, loc) | lax.ge(k, loc + n + 1)
+            | lax.ne(lax.rem(y, _lax_const(y, 1)), zero))
+  return jnp.where(y_cond & ~jnp.isnan(y), -np.inf, log_probs)
 
 
 def pmf(k: ArrayLike, n: ArrayLike, p: ArrayLike, loc: ArrayLike = 0) -> Array:

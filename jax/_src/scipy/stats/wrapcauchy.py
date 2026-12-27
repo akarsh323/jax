@@ -48,9 +48,9 @@ def logpdf(x: ArrayLike, c: ArrayLike) -> Array:
   return jnp.where(
     lax.gt(c, _lax_const(c, 0)) & lax.lt(c, _lax_const(c, 1)),
     jnp.where(
-      lax.ge(x, _lax_const(x, 0)) & lax.le(x, _lax_const(x, np.pi * 2)),
-      jnp.log(1 - c * c) - jnp.log(2 * np.pi) - jnp.log(1 + c * c - 2 * c * jnp.cos(x)),
+      lax.lt(x, _lax_const(x, 0)) | lax.gt(x, _lax_const(x, np.pi * 2)),
       -np.inf,
+      jnp.log(1 - c * c) - jnp.log(2 * np.pi) - jnp.log(1 + c * c - 2 * c * jnp.cos(x)),
     ),
     np.nan,
   )
